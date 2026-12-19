@@ -12,7 +12,7 @@ import { mealChoice } from '../systems/meal-choice.js';
 import { hint } from './hint.js';
 import { ac, tone } from '../systems/audio.js';
 
-const NEAR = 1.4, SHOW = 4, TOP = 0.78;
+const NEAR = 1.0, SHOW = 4, TOP = 0.78;
 let near = null;   // Tisch in Reichweite
 let plate = null;  // { g, t, table } solange der Teller steht
 

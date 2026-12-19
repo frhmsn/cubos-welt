@@ -362,6 +362,12 @@ export const scenarios = {
     await api(page, 'setPl', c.x, c.z + 1.2, 0);
     await frames(page, 5);
     if ((await eat()).vis) throw new Error('Essen schon an der Tür sichtbar');
+    // Draußen an der rechten und hinteren Wand: kein Essen
+    for (const [dx, dz] of [[2.0, -0.55], [0.72, -2.0]]) {
+      await api(page, 'setPl', c.x + dx, c.z + dz, 0);
+      await frames(page, 5);
+      if ((await eat()).vis) throw new Error('Essen draußen an der Wand sichtbar: ' + dx + ' ' + dz);
+    }
     await api(page, 'setPl', c.x - 0.1, c.z - 0.55, 0);
     await api(page, 'look', -Math.PI / 2, -0.5);
     await frames(page, 5);
