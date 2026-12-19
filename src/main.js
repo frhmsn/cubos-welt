@@ -16,6 +16,7 @@ import { frame, resize } from './core/loop.js';
 import { hint } from './ui/hint.js';
 import { saveWorld } from './core/worlds.js';
 import { tiles } from './core/world-data.js';
+import './ui/meal.js';
 
 // ---------- Start ----------
 resize();

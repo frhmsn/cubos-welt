@@ -1013,6 +1013,8 @@ const haus = {
   // kostet so viel Holz (Rucksack); beim Abreißen kommt es zurück
   house: true,
   // begehbar
+  essen: [0.72, -0.55],
+  // Tischmitte (x, z), dort kann Kuno essen
   // Ein Feld ist 4x4 Einheiten, Mitte bei 0, Tür nach +z. Rückgabe: { g, cols, lights }
   model(seed, o, { mulberry: mulberry2, box: box2, shell: shell2, gable: gable2, chair: chair2 }) {
     const r2 = mulberry2(seed), g = new THREE.Group(), cols2 = [];
@@ -1060,7 +1062,7 @@ const villa = {
 };
 const STOCK = 3;
 const H$1 = 3;
-const TOP = (STOCK + 1) * H$1;
+const TOP$1 = (STOCK + 1) * H$1;
 const W = 3.4, T = 0.16, IN = W / 2 - T;
 const S = 0.85, E = IN - S;
 const OPEN = 1.24;
@@ -1078,8 +1080,8 @@ function plan() {
     const gx0 = f.left ? -E : E - 0.06, gz0 = f.left ? -IN + OPEN : -IN, gz1 = f.left ? IN : IN - OPEN;
     walls.push(["b", gx0, gx0 + 0.06, gz0, gz1, y, y + 1]);
   }
-  walls.push(["b", -DOOR, DOOR, IN, W / 2, 2.8, TOP + 2]);
-  walls.push(["b", -1.2, -0.2, -1, -0.2, TOP - 0.5, TOP + 1]);
+  walls.push(["b", -DOOR, DOOR, IN, W / 2, 2.8, TOP$1 + 2]);
+  walls.push(["b", -1.2, -0.2, -1, -0.2, TOP$1 - 0.5, TOP$1 + 1]);
   return { floors: floors2, walls };
 }
 const hochhaus = {
@@ -1097,7 +1099,7 @@ const hochhaus = {
     const g = new THREE.Group(), cols2 = [], { floors: floors2, walls } = plan();
     shell2(g, cols2, { w: W, d: W, wall: "#7E8B96", winW: 1, winH: 1.2, doorW: DOOR * 2, floor: "#D9D4CC", ceil: false });
     cols2.push(...walls);
-    const inner = M2("#EEE9E0"), edge = M2("#B7C1CA"), wh = TOP - 2.8, wy = 2.8 + wh / 2;
+    const inner = M2("#EEE9E0"), edge = M2("#B7C1CA"), wh = TOP$1 - 2.8, wy = 2.8 + wh / 2;
     const wall = (w, d, x, z, mats) => {
       const m = new THREE.Mesh(BX2(w, wh, d), mats);
       m.position.set(x, wy, z);
@@ -1110,15 +1112,15 @@ const hochhaus = {
     wall(T, W - 2 * T, -W / 2 + T / 2, 0, [inner, facadeMat2, inner, inner, inner, inner]);
     wall(T, W - 2 * T, W / 2 - T / 2, 0, [facadeMat2, inner, inner, inner, inner, inner]);
     const par = "#8D969E";
-    box2(g, par, W, 0.9, T, 0, TOP + 0.45, -W / 2 + T / 2);
-    box2(g, par, W, 0.9, T, 0, TOP + 0.45, W / 2 - T / 2);
-    box2(g, par, T, 0.9, W - 2 * T, -W / 2 + T / 2, TOP + 0.45, 0);
-    box2(g, par, T, 0.9, W - 2 * T, W / 2 - T / 2, TOP + 0.45, 0);
+    box2(g, par, W, 0.9, T, 0, TOP$1 + 0.45, -W / 2 + T / 2);
+    box2(g, par, W, 0.9, T, 0, TOP$1 + 0.45, W / 2 - T / 2);
+    box2(g, par, T, 0.9, W - 2 * T, -W / 2 + T / 2, TOP$1 + 0.45, 0);
+    box2(g, par, T, 0.9, W - 2 * T, W / 2 - T / 2, TOP$1 + 0.45, 0);
     for (const f of floors2) {
       if (f.y === void 0) continue;
       const w = f.x1 - f.x0, cx = (f.x0 + f.x1) / 2, d = f.z1 - f.z0;
       box2(g, "#FBF7EE", w, 0.16, d, cx, f.y - 0.12, 0, false);
-      box2(g, f.y === TOP ? "#6B747C" : "#D9D4CC", w, 0.04, d, cx, f.y - 0.02, 0, false);
+      box2(g, f.y === TOP$1 ? "#6B747C" : "#D9D4CC", w, 0.04, d, cx, f.y - 0.02, 0, false);
     }
     const steel = "#5A6168", stone = "#C9CED3", L = Math.hypot(2 * IN, H$1), ang = Math.atan2(H$1, 2 * IN);
     for (let k = 1; k <= STOCK + 1; k++) {
@@ -1143,8 +1145,8 @@ const hochhaus = {
     box2(g, "#C9A06A", 1.4, 0.95, 0.45, 0.5, 0.48, -0.6);
     box2(g, "#B8BEC4", 0.9, 2, 0.05, 0.8, 1, -1.52);
     plant2(g, 1.25, 1.25, 1);
-    box2(g, steel, 0.1, 1.8, 0.1, -1.45, TOP + 0.9, -1.45);
-    box2(g, par, 1, 0.5, 0.8, -0.7, TOP + 0.25, -0.6);
+    box2(g, steel, 0.1, 1.8, 0.1, -1.45, TOP$1 + 0.9, -1.45);
+    box2(g, par, 1, 0.5, 0.8, -0.7, TOP$1 + 0.25, -0.6);
     const lights2 = [];
     for (let k = 0; k <= STOCK; k++) lights2.push([0, k * H$1 + 2.5, 0, 16767392, 1.1, 6.5]);
     return { g, cols: cols2, floors: floors2, lights: lights2 };
@@ -1605,7 +1607,7 @@ const lagerfeuer = {
 const BUILDING_LIST = [haus, villa, hochhaus, feuerwache, garage, auftragshaus, markt, aquarium, baum, tanne, blumen, berg, laterne, gartenlampe, lichterkette, flutlicht, lagerfeuer];
 const BUILDING_BY_ID = Object.fromEntries(BUILDING_LIST.map((b) => [b.id, b]));
 const FLAGS = ["house", "walkable", "rot", "paint", "big"];
-const VALUES = ["station", "holz", "chop"];
+const VALUES = ["station", "holz", "chop", "essen"];
 const buildingItem = (b) => Object.assign({ kind: "obj", label: b.label }, ...FLAGS.filter((f) => b[f]).map((f) => ({ [f]: true })), ...VALUES.filter((f) => b[f]).map((f) => ({ [f]: b[f] })));
 const ITEMS = {
   hand: { kind: "tool", label: "Schauen" },
@@ -1901,7 +1903,7 @@ function updateBase() {
 updateBase();
 let tiles = [], groundM = [], objM = [], cols = [], floors = [];
 const cars = [], animals = [], pops = [];
-const lightMap = /* @__PURE__ */ new Map(), doors = /* @__PURE__ */ new Map(), garages = /* @__PURE__ */ new Map(), flames = /* @__PURE__ */ new Map(), crossings = /* @__PURE__ */ new Map(), aquariums = /* @__PURE__ */ new Map();
+const lightMap = /* @__PURE__ */ new Map(), doors = /* @__PURE__ */ new Map(), tables = /* @__PURE__ */ new Map(), garages = /* @__PURE__ */ new Map(), flames = /* @__PURE__ */ new Map(), crossings = /* @__PURE__ */ new Map(), aquariums = /* @__PURE__ */ new Map();
 const trains = [], ferries = [];
 const RAILT = /* @__PURE__ */ new Set(["schiene", "bahnhof", "uebergang", "tunnel"]), ROADT = /* @__PURE__ */ new Set(["strasse", "uebergang"]), WATT = /* @__PURE__ */ new Set(["wasser", "meer", "anleger", "seetor"]);
 const gAt = (i, j) => inb(i, j) ? tiles[I(i, j)].g : null;
@@ -3120,6 +3122,7 @@ function dropObj(grp) {
   lightMap.delete(grp);
   garages.delete(grp);
   doors.delete(grp);
+  tables.delete(grp);
   flames.delete(grp);
   const aq = aquariums.get(grp);
   if (aq) {
@@ -3143,6 +3146,7 @@ function resetTiles(nn) {
   lightMap.clear();
   garages.clear();
   doors.clear();
+  tables.clear();
   flames.clear();
   crossings.clear();
   aquariums.clear();
@@ -3281,6 +3285,11 @@ function rebuildObj(i, j, pop) {
     const L = leaf.userData.leaf, col2 = toWorld(L.col, o.r, c), p = rot(leaf.position.x + L.w / 2, leaf.position.z, o.r);
     cols[k].push(col2);
     doors.set(grp, { leaf, col: col2, x: c.x + p[0], z: c.z + p[1], r0: leaf.rotation.y, open: 0, target: 0 });
+  }
+  const es = ITEMS[o.t].essen;
+  if (es) {
+    const p = rot(es[0], es[1], o.r);
+    tables.set(grp, { x: c.x + p[0], z: c.z + p[1] });
   }
   const fl = grp.children.filter((m) => m.userData.flame);
   if (fl.length) flames.set(grp, fl);
@@ -4281,6 +4290,12 @@ function takeFish(n) {
   if (left < n) changed("eimer");
   return n - left;
 }
+function takeOne(type) {
+  if (!r.eimer[type]) return false;
+  if (!--r.eimer[type]) delete r.eimer[type];
+  changed("eimer");
+  return true;
+}
 function emptyBucket() {
   const e = r.eimer;
   r.eimer = {};
@@ -4771,7 +4786,7 @@ function canStepOn(list, x, z, y, step = STEP) {
 function wallBlocks(c, y) {
   return c.y0 === void 0 || y + 0.5 >= c.y0 && y < c.y1;
 }
-function near$1(x, z) {
+function near$2(x, z) {
   const ti = Math.floor((x + game.HALF) / TILE), tj = Math.floor((z + game.HALF) / TILE), out = [];
   for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
     const i = ti + di, j = tj + dj;
@@ -4782,8 +4797,8 @@ function near$1(x, z) {
   }
   return out;
 }
-const heightAt = (x, z, y) => groundAt(near$1(x, z), x, z, y);
-const canStep = (x, z, y) => canStepOn(near$1(x, z), x, z, y);
+const heightAt = (x, z, y) => groundAt(near$2(x, z), x, z, y);
+const canStep = (x, z, y) => canStepOn(near$2(x, z), x, z, y);
 function resolve(p, rad) {
   const py = p.y || 0;
   let hit = false;
@@ -7571,7 +7586,7 @@ Object.assign(eSun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near
 eSun.shadow.mapSize.set(1024, 1024);
 eSun.shadow.bias = -8e-4;
 editScene.add(eSun);
-const plate = (() => {
+const plate$1 = (() => {
   const c = document.createElement("canvas");
   c.width = c.height = 128;
   const x = c.getContext("2d");
@@ -7731,11 +7746,11 @@ function editTap(cx, cy) {
   placeEditCam();
   editCam.updateMatrixWorld();
   voxGroup.updateMatrixWorld(true);
-  plate.updateMatrixWorld();
+  plate$1.updateMatrixWorld();
   ray.setFromCamera(nv, editCam);
-  const hits = ray.intersectObjects([...voxGroup.children, plate], false);
+  const hits = ray.intersectObjects([...voxGroup.children, plate$1], false);
   if (!hits.length) return;
-  const h = hits[0], onPlate = h.object === plate, n = h.face ? h.face.normal.clone() : new THREE.Vector3(0, 1, 0);
+  const h = hits[0], onPlate = h.object === plate$1, n = h.face ? h.face.normal.clone() : new THREE.Vector3(0, 1, 0);
   const cellOf = (p) => [Math.floor((p.x - VO) / VB), Math.floor(p.y / VB + 1e-4), Math.floor((p.z - VO) / VB)];
   const inside = cellOf(h.point.clone().addScaledVector(n, -0.02)), outside = cellOf(h.point.clone().addScaledVector(n, 0.02));
   if (editSel === "E_radierer") {
@@ -7845,9 +7860,10 @@ const ORDERS = [
   { id: "nacht", text: "Mach es Nacht.", tip: "Oben rechts auf die Sonne tippen.", on: "tageszeit", when: (d) => d.nacht, taler: 2 },
   { id: "holz-zehn", text: "Bring zehn Holz.", tip: "Tannen geben mehr Holz als Bäume.", give: { holz: 10 }, taler: 15 },
   { id: "hochhaus-dach", text: "Steig aufs Dach vom Hochhaus.", tip: "Lauf mit dem Männchen ins Hochhaus und die Treppe hoch.", on: "dach", taler: 4 },
-  { id: "netz", text: "Wirf das Netz aus.", tip: "Steig ins Fischerboot und tippe auf Netz.", on: "netz", taler: 4 }
+  { id: "netz", text: "Wirf das Netz aus.", tip: "Steig ins Fischerboot und tippe auf Netz.", on: "netz", taler: 4 },
+  { id: "essen", text: "Iss etwas im Haus.", tip: "Lauf ins Haus zum Tisch und tippe auf Essen.", on: "gegessen", taler: 3 }
 ];
-const ORDER_EVENTS = ["fang:geaendert", "reise", "markt:verkauft", "gebaut", "baum:gefaellt", "mitfahren", "tauchen", "aquarium:betreten", "insel:gemalt", "tageszeit", "eingestiegen", "gekauft", "dach", "netz"];
+const ORDER_EVENTS = ["fang:geaendert", "reise", "markt:verkauft", "gebaut", "baum:gefaellt", "mitfahren", "tauchen", "aquarium:betreten", "insel:gemalt", "tageszeit", "eingestiegen", "gekauft", "dach", "netz", "gegessen"];
 const ORDER_BY_ID = Object.fromEntries(ORDERS.map((o) => [o.id, o]));
 const KEY = "cubos-auftraege";
 let st = { active: null, n: {} };
@@ -8142,7 +8158,7 @@ function renderBuy(body, fresh2) {
   body.appendChild(btn("", "Später", closePlace));
   if (fresh2) speak(ok ? "Möchtest du das kaufen?" : "Dafür brauchst du mehr Taler. Angle Fische und verkauf sie auf dem Markt!");
 }
-let near = { place: null, tree: null, door: null }, shownPlace = "auftraege";
+let near$1 = { place: null, tree: null, door: null }, shownPlace = "auftraege";
 function scan(x, z, reach) {
   const t2 = tileAt(x, z);
   const out = { place: null, tree: null };
@@ -8182,7 +8198,7 @@ function updateNear() {
       }
     }
   }
-  near = n;
+  near$1 = n;
   $("#btnDoor").hidden = !n.door;
   if (n.door) $("#doorTxt").textContent = n.door.target ? "Tür zu" : "Tür auf";
   $("#btnPlace").hidden = !n.place;
@@ -8194,7 +8210,7 @@ function updateNear() {
   $("#btnChop").hidden = !n.tree;
 }
 $("#btnDoor").addEventListener("click", () => {
-  const d = near.door;
+  const d = near$1.door;
   if (!d) return;
   ac();
   d.target = d.target ? 0 : 1;
@@ -8209,10 +8225,10 @@ $("#btnDoor").addEventListener("click", () => {
 $("#btnPlace").addEventListener("click", () => {
   ac();
   plop();
-  if (near.place) openPlace(near.place);
+  if (near$1.place) openPlace(near$1.place);
 });
 $("#btnChop").addEventListener("click", () => {
-  const tr = near.tree;
+  const tr = near$1.tree;
   if (!tr) return;
   ac();
   const t2 = tiles[I(tr.i, tr.j)];
@@ -9076,7 +9092,7 @@ function say(res) {
   else hint("Das Netz ist leer. Fahr weiter raus aufs Wasser.", 3500);
   if (res.n && res.prot) protT = setTimeout(() => hint(`Ein ${FISH[res.prot].label}! Der schlüpft durchs Netz.`, 3e3), 3600);
 }
-function update(dt) {
+function update$1(dt) {
   if (dry > 0) {
     dry = Math.max(0, dry - dt);
     if (!dry) {
@@ -9132,7 +9148,77 @@ $("#btnNet").addEventListener("click", () => {
   }
   cast();
 });
+on("bild", ({ dt }) => update$1(dt));
+function mealChoice(eimer2) {
+  let fish = null, best = 0;
+  for (const [art, n] of Object.entries(eimer2 || {})) if (n > best) {
+    best = n;
+    fish = art;
+  }
+  return { fish };
+}
+const NEAR = 1.4, SHOW = 4, TOP = 0.78;
+let near = null;
+let plate = null;
+const eatBtn = $("#btnEat");
+function makePlate(fish) {
+  const g = new THREE.Group();
+  const disc = mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.03, 20), M("#FFFFFF"), 0, 0.015, 0, g);
+  disc.userData.own = true;
+  if (fish) {
+    const f = fishModel(fish);
+    f.scale.setScalar(0.28);
+    f.position.y = 0.06;
+    g.add(f);
+  } else {
+    const b = mesh(new THREE.BoxGeometry(0.3, 0.1, 0.16), M("#B9803F"), 0, 0.08, 0, g);
+    b.userData.own = true;
+  }
+  return g;
+}
+function update(dt) {
+  if (plate) {
+    plate.t += dt;
+    if (plate.t >= SHOW) {
+      scene.remove(plate.g);
+      disposeGroup(plate.g);
+      plate = null;
+    }
+  }
+  near = null;
+  if (game.mode === "walk" && !game.traveling && pl.y < 0.5 && !plate) {
+    let bd = NEAR;
+    for (const t2 of tables.values()) {
+      const d = Math.hypot(t2.x - pl.x, t2.z - pl.z);
+      if (d < bd) {
+        bd = d;
+        near = t2;
+      }
+    }
+  }
+  eatBtn.hidden = !near;
+}
+eatBtn.addEventListener("click", () => {
+  if (!near || plate) return;
+  ac();
+  const { fish } = mealChoice(eimer());
+  if (fish) takeOne(fish);
+  const g = makePlate(fish);
+  g.position.set(near.x, TOP, near.z);
+  scene.add(g);
+  plate = { g, t: 0 };
+  tone(260, 0.08, "triangle", 0.07);
+  tone(330, 0.08, "triangle", 0.07, 0.18);
+  tone(290, 0.1, "triangle", 0.06, 0.36);
+  hint(fish ? "Mmh, lecker! Gebratener Fisch!" : "Mmh, ein leckeres Brot!", 3e3);
+  emit("gegessen", { fisch: !!fish });
+  eatBtn.hidden = true;
+});
 on("bild", ({ dt }) => update(dt));
+on("modus", () => {
+  eatBtn.hidden = true;
+  near = null;
+});
 resize();
 if (!load()) sampleWorld();
 setMode("build");
@@ -9463,6 +9549,7 @@ button.oc:active{transform:translateY(2px);}
 <div id="walkBtns" hidden>
   <button class="pill hot" id="btnPlace" hidden><span id="placeIc" style="display:contents"><svg viewBox="0 0 24 24"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7" fill="#FFF4CC" stroke="#C9A65A" stroke-width="1.8"/><path d="M6 4a2 2 0 0 0-2 2v2h4V6a2 2 0 0 0-2-2z" fill="#F2DFA0" stroke="#C9A65A" stroke-width="1.8"/><path d="M10 9h6M10 12.5h6M10 16h4" stroke="#8B6A45" stroke-width="1.6" stroke-linecap="round"/></svg></span><span id="placeTxt">Aufträge</span></button>
   <button class="pill hot" id="btnDoor" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#1F2A37" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 21V3.5h10V21" fill="#B98552"/><path d="M3 21h18"/><circle cx="12.3" cy="12.5" r="1" fill="#1F2A37"/></svg><span id="doorTxt">Tür auf</span></button>
+  <button class="pill hot" id="btnEat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#1F2A37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5" fill="#FFFFFF"/><circle cx="12" cy="13" r="4" fill="#F4E3C1"/><path d="M2.5 4v6M4.5 4v6M2.5 7h2M3.5 10v10M21.5 4c-1.5 1-2 3-2 5.5h2V20"/></svg>Essen</button>
   <button class="pill hot" id="btnChop" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#1F2A37" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 9.5 4 20" stroke="#7A5232" stroke-width="2.6"/><path d="M12.5 4.5c3.2-.4 6.4 1.6 7.5 4.6l-3.8 3.8-6-6z" fill="#C0C6CC"/></svg>Holz fällen</button>
   <button class="pill hot" id="btnEnter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#1F2A37" stroke-width="1.8" stroke-linejoin="round"><path d="M2.5 15.5v-3l2.2-4.5h10.2l4.2 4.5h2.4v3z" fill="#fff"/><circle cx="7.3" cy="16.3" r="2" fill="#1F2A37"/><circle cx="16.7" cy="16.3" r="2" fill="#1F2A37"/></svg>Einsteigen</button>
   <button class="pill hot" id="btnHonk" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#1F2A37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6l-6 4z" fill="#fff"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span id="honkTxt">Hupen</span></button>

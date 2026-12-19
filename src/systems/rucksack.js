@@ -52,6 +52,8 @@ function takeFish(n) {
   if (left < n) changed('eimer');
   return n - left;
 }
+/** Nimmt einen Fisch dieser Art aus dem Eimer. Rückgabe: hat es geklappt? */
+function takeOne(type) { if (!r.eimer[type]) return false; if (!--r.eimer[type]) delete r.eimer[type]; changed('eimer'); return true; }
 /** Leert den Eimer. Rückgabe: { art: anzahl } der Fische, die drin waren. */
 function emptyBucket() { const e = r.eimer; r.eimer = {}; if (Object.keys(e).length) changed('eimer'); return e; }
 /** Kauft ein Ding für Taler. Rückgabe: hat es geklappt? */
@@ -77,4 +79,4 @@ function mergeRucksack(s) {
 /** Nur für Tests: alles auf Anfang. */
 function resetRucksack(s) { r = clean(s || START); changed('reset'); }
 
-export { START, putInBucket, addHolz, addTaler, buy, eimer, emptyBucket, fishCount, holz, mergeRucksack, owns, resetRucksack, rucksackData, spend, takeFish, taler };
+export { START, putInBucket, addHolz, addTaler, buy, eimer, emptyBucket, fishCount, holz, mergeRucksack, owns, resetRucksack, rucksackData, spend, takeFish, takeOne, taler };

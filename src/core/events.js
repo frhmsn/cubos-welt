@@ -21,6 +21,7 @@
 //   'baum:gefaellt'     Baum mit dem Männchen gefällt. Daten: { type, holz }
 //   'markt:verkauft'    Fische auf dem Markt verkauft. Daten: { fische, taler }
 //   'gekauft'           Etwas mit Talern gekauft. Daten: { id }
+//   'gegessen'          Am Tisch im Haus gegessen. Daten: { fisch } (true: es war ein Fisch, sonst Brot)
 //   'tuer'              Tür auf- oder zugemacht. Daten: { auf }
 //   'ort:antippen'      Im Baumodus ein Auftragshaus oder einen Markt angetippt. Daten: { station }
 //   'kaufen:frage'      Gesperrtes Ding im Inventar angetippt, Kaufen-Fenster soll aufgehen. Daten: { id }

@@ -350,4 +350,35 @@ export const scenarios = {
     await snap('abgerissen');
     if ((await y()) !== 0) throw new Error('nach dem Abriss nicht am Boden: ' + (await y()));
   },
+  // Essen im Haus: am Tisch erscheint der Knopf, mit Fisch im Eimer kommt ein Fisch auf den Teller, ohne Fisch Brot
+  async essen({ page, snap }) {
+    await api(page, 'emptyWorld');
+    await api(page, 'give', 0, 50, ['barsch', 'hecht', 'hecht']);
+    await place(page, 'haus', [[9, 9]]);
+    await frames(page, 10);
+    await api(page, 'startWalk');
+    const c = await api(page, 'center', 9, 9);
+    const eat = () => page.evaluate(() => ({ vis: !document.querySelector('#btnEat').hidden, fish: Object.values(window.__cubo.fp().rucksack.eimer).reduce((a, b) => a + b, 0) }));
+    await api(page, 'setPl', c.x, c.z + 1.2, 0);
+    await frames(page, 5);
+    if ((await eat()).vis) throw new Error('Essen schon an der Tür sichtbar');
+    await api(page, 'setPl', c.x - 0.1, c.z - 0.55, 0);
+    await api(page, 'look', -Math.PI / 2, -0.5);
+    await frames(page, 5);
+    if (!(await eat()).vis) throw new Error('Essen am Tisch nicht sichtbar');
+    await click(page, '#btnEat');
+    await frames(page, 30);
+    await snap('fisch-auf-teller');
+    if ((await eat()).fish !== 2) throw new Error('Eimer nicht um 1 kleiner: ' + (await eat()).fish);
+    if ((await eat()).vis) throw new Error('Essen sichtbar, obwohl der Teller steht');
+    await frames(page, 300);
+    if (!(await eat()).vis) throw new Error('Essen nach dem Teller nicht wieder da');
+    // Leerer Eimer: Brot, nichts wird abgezogen
+    const r = await api(page, 'rucksack');
+    await api(page, 'rucksack', { ...r, eimer: {} });
+    await click(page, '#btnEat');
+    await frames(page, 30);
+    await snap('brot-auf-teller');
+    if ((await eat()).fish !== 0) throw new Error('Eimer nicht leer');
+  },
 };
