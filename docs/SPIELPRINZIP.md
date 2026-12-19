@@ -50,6 +50,12 @@ Gelten für alle Welten gemeinsam (wie das Fangbuch) und reisen in Welt-Codes mi
 
 Häuser haben Türen, die beim Bauen zu sind. Vor der Tür erscheint "Tür auf" und "Tür zu". Solange eine Tür zu ist, versperrt sie den Weg. Garagentore öffnen weiter von selbst.
 
+## Hochhaus, Netz, Essen
+
+- **Hochhaus mit Treppe:** Im Hochhaus führen Treppen Stockwerk für Stockwerk bis aufs Dach. Das Männchen läuft sie hinauf und hinunter, fällt nirgends herunter und wird oben nicht von Wänden eingesperrt. Wer oben ankommt, löst das Ereignis `dach` aus (Auftrag "hochhaus-dach"). Reißt man das Hochhaus ab, während das Männchen oben steht, landet es unten.
+- **Netz:** Das Fischerboot hat einen Knopf Netz. Es wird auf dem Wasser vor und neben dem Boot ausgeworfen, liegt kurz und wird eingeholt. Es bringt 2 bis 3 Fische in den Eimer, aus den Arten, die dort schwimmen. Geschützte Tiere schlüpfen durchs Netz (das Spiel sagt es einmal). Ohne Fische oder ohne Wasser gibt es einen freundlichen Hinweis und der Eimer bleibt unverändert. Danach muss das Netz 20 Sekunden trocknen. Solange das Netz draußen ist, steht das Boot still und das Angeln ist gesperrt. Ereignis `netz` (Auftrag "netz").
+- **Essen:** Am Tisch im Haus erscheint der Knopf Essen (Villa hat keinen Tisch). Brot ist kostenlos. Ist ein Fisch im Eimer, kommt stattdessen der häufigste Fisch auf den Teller und kostet einen Fisch aus dem Eimer. Der Teller steht 4 Sekunden. Ereignis `gegessen` (Auftrag "essen").
+
 ## Leitlinien für Erweiterungen
 
 1. Neue Sachen hängen sich an den Kreislauf: etwas sammeln, tauschen oder ausgeben. Keine vierte Währung ohne guten Grund.

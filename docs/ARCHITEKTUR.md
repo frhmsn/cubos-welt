@@ -18,7 +18,8 @@ src/
     focus.js        Blickpunkt und nearFocus()
     world-data.js   Felder, Listen aller Dinge (Autos, Züge ...), einfache Abfragen. Ohne Logik
     world.js        Felder ändern, Neuaufbau, Welt vergrößern, Großbauten (3x3)
-    collision.js    Kollision
+    collision.js    Kollision (Wände mit Höhenbereich, nur auf der Höhe der Figur)
+    levels.js       Bodenhöhe und begehbare Flächen (groundAt, canStep), rein rechnerisch
     autosave.js     saveSoon(): Speichern anstoßen, ohne save.js zu importieren
     save.js         serialize/applyData
     save-schema.js  Version des Spielstands + Umwandlung alter Stände
@@ -46,9 +47,11 @@ src/
     speech.js       Vorlesen: fertige Sprachdateien (voice/clips), sonst Gerätestimme; Schalter im Menü
     voice-split.js  Sätze teilen und Dateinamen, auch für tools/voice-texts.mjs
     audio-ctx.js    der eine AudioContext
+    net.js, net-catch.js  Netz am Fischerboot (net-catch: reine Auswahl der Fänge, getestet)
+    meal-choice.js  Brot oder Fisch beim Essen (rein, getestet)
     rucksack.js     Taler, Holz, Eimer, Gekauftes (ohne Oberfläche, in Node getestet)
     orders.js       Aufträge: annehmen, Ereignisse zählen, abholen (ohne Oberfläche, in Node getestet)
-  ui/               Bedienoberfläche: hint.js (liest vor), places.js (Rucksack-Anzeige, Auftragshaus, Markt, Kaufen, Holz fällen, Türen), icons.js, modes.js, inventory.js, worlds-menu.js, build-input.js, station-panel.js, fullscreen.js
+  ui/               Bedienoberfläche: hint.js (liest vor), places.js (Rucksack-Anzeige, Auftragshaus, Markt, Kaufen, Holz fällen, Türen), icons.js, meal.js (Essen am Tisch), modes.js, inventory.js, worlds-menu.js, build-input.js, station-panel.js, fullscreen.js
   extras/           Ausgebaute Erweiterungen, die nicht geladen werden (aufgabenbuch/ mit README zum Wiedereinbauen)
 ```
 
@@ -71,6 +74,12 @@ Spielprinzip (Sammeln, Tauschen, Bauen): [SPIELPRINZIP.md](SPIELPRINZIP.md).
 **Spielstand mit Version.** `serialize()` schreibt `v: SAVE_VERSION`. `applyData()` ruft zuerst `migrate()`. Stände einer neueren Version werden nicht geladen statt kaputt gemacht.
 
 **Erzählerstimme vorab erzeugt.** Gute deutsche Stimmen gibt es auf dem iPad nur, wenn man sie in den Einstellungen lädt. Deshalb spricht Piper (Stimme Thorsten) jeden bekannten Satz einmal in einer GitHub Action, und das Spiel spielt die MP3s ab. `voice/texts.json` ist die Liste, `voice/manifest.json` sagt, welche Dateien es gibt. Ein Text wird nur dann mit Dateien gesprochen, wenn alle seine Sätze da sind; sonst liest die Gerätestimme alles, damit die Stimme nicht mitten im Text wechselt. Der Service Worker legt gespielte Dateien in den Zwischenspeicher.
+
+**Begehbare Flächen (`floors`).** Ein Gebäude-Modell darf neben `g` und `cols` eine Liste `floors` zurückgeben, in Modell-Koordinaten um die Gebäudemitte: Podest `{x0,x1,z0,z1,y}` oder Rampe (Treppenlauf) `{x0,x1,z0,z1,ax,y0,y1}`, die entlang `ax` ('x' oder 'z') von `y0` nach `y1` ansteigt. Wände dürfen einen Höhenbereich `y0,y1` haben und sperren dann nur Figuren auf dieser Höhe. `world.js` rechnet die Flächen beim Bauen mit `floorToWorld(f, o.r, c)` (world-data.js) in Weltkoordinaten um und legt sie je Feld in `floors[k]` ab. Gedrehte Gebäude (`o.r` 1 bis 3) drehen Podeste und Rampen mit, bei Rampen auch die Richtung von `y0` nach `y1`. `floors` wird nicht gespeichert, sondern beim Laden aus dem Gebäude neu berechnet. Das Hochhaus liefert Treppe und Stockwerke aus der reinen Funktion `plan()` in `content/buildings/hochhaus.js`.
+
+**Höhe der Spielfigur (`pl.y`).** `core/levels.js` liefert `groundAt` (höchster Boden, der von Höhe y aus erreichbar ist, höchstens `STEP` höher) und `canStep`. Regel "nirgends herunterfallen": eine Stelle ist nur betretbar, wenn der Boden dort innerhalb von `STEP` der aktuellen Höhe liegt und kein Treppenlauf in Kopfhöhe (`HEAD`) im Weg ist. Es geht also nie plötzlich tiefer hinunter, und von der Seite in einen Treppenlauf läuft man nicht hinein. Ohne Fläche ist der Boden 0. `pl.y` wird nicht gespeichert und steht nach dem Laden auf 0. `systems/player.js` folgt dem Boden in jedem Bild (große Sprünge setzen sofort, kleine gleiten), deshalb landet die Figur nach dem Abriss eines Gebäudes unter ihr auf dem neuen Boden.
+
+**Netz und Essen.** `systems/net.js` und `ui/meal.js` werden nur von `main.js` geladen und von keinem Kern-Modul importiert, damit kein Zyklus entsteht. Sie sprechen über Ereignisse (`netz`, `gegessen`, `dach` in `core/events.js`) mit den Aufträgen. Daten tragen die Angaben: `net: true` in `content/vehicles/boot.js`, `essen: [x,z]` (Tischposition) in `content/buildings/haus.js`; Tische liegen pro Feld in der Karte `tables` (world-data.js). Das Angeln prüft `game.netOut`, das Boot lenkt sich bei ausgeworfenem Netz nicht.
 
 ## Speicher
 
