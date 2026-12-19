@@ -185,11 +185,11 @@ function scan(x, z, reach) {
 function updateNear() {
   let n = { place: null, tree: null };
   if (!game.traveling) {
-    if (game.mode === 'walk') n = scan(pl.x, pl.z, { place: 4.4, tree: 3.1 });
+    if (game.mode === 'walk' && pl.y < 1) n = scan(pl.x, pl.z, { place: 4.4, tree: 3.1 });
     else if (game.mode === 'drive' && game.driveCar && ITEMS[game.driveCar.type].boat) n = { place: scan(game.driveCar.x, game.driveCar.z, { place: 6.5, tree: 0 }).place === 'markt' ? 'markt' : null, tree: null };
   }
   n.door = null;
-  if (game.mode === 'walk' && !game.traveling) {
+  if (game.mode === 'walk' && !game.traveling && pl.y < 1) {
     let bd = 2.3;
     for (const d of doors.values()) { const dd = Math.hypot(d.x - pl.x, d.z - pl.z); if (dd < bd) { bd = dd; n.door = d; } }
   }

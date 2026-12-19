@@ -72,7 +72,7 @@ function rebuildObj(i,j,pop){
   cols[k]=mdl.cols.map(cl=>toWorld(cl,o.r,c));
   floors[k]=(mdl.floors||[]).map(f=>floorToWorld(f,o.r,c));
   let ls=mdl.lights;
-  if(!ls&&ITEMS[o.t].house)ls=[[0,o.t==='hochhaus'?2.5:2.4,0,0xffd9a0,1.1,6.5]];
+  if(!ls&&ITEMS[o.t].house)ls=[[0,2.4,0,0xffd9a0,1.1,6.5]];
   if(ls&&ls.length)lightMap.set(grp,ls.map(l=>{const p=rot(l[0],l[2],o.r);return{x:c.x+p[0],y:l[1],z:c.z+p[1],c:l[3],i:l[4],d:l[5],f:l[6]||0};}));
   const door=grp.children.find(m=>m.userData.door);
   if(door){const p=rot(0,1,o.r);garages.set(grp,{door,x:c.x+p[0]*1.6,z:c.z+p[1]*1.6,open:0});}

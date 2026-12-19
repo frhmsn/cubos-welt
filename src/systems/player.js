@@ -13,6 +13,9 @@ import { lightTime } from '../render/lights.js';
 import { fishing } from './fishing.js';
 import { SUB_Y, updateUnderwater } from './underwater.js';
 import { cars, gAt } from '../core/world-data.js';
+import { STEP, canStep, heightAt } from '../core/levels.js';
+import { emit } from '../core/events.js';
+import { hint } from '../ui/hint.js';
 
 // ---------- Laufen & Fahren ----------
 const joy={x:0,y:0}; let joyId=null,lookId=null,joyO=null,lookLast=null;
@@ -41,15 +44,32 @@ function input(){
 }
 function nearestCar(){let best=null,bd=3.4;for(const c of cars){const d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d<bd){bd=d;best=c;}}return best;}
 function nearestVehicle(){const c=nearestCar();return c?{car:c}:null;}
+// Höhe der Figur folgt dem Boden: kleine Stufen weich, große Sprünge (Haus abgerissen) sofort.
+const DACH_Y=11.5;
+let dachFrei=true,dachGesagt=false;
+function followGround(dt){
+  const h=heightAt(pl.x,pl.z,pl.y),d=h-pl.y;
+  if(Math.abs(d)>STEP||Math.abs(d)<.005)pl.y=h; else pl.y+=d*Math.min(1,dt*20);
+  if(pl.y>=DACH_Y&&dachFrei){
+    dachFrei=false; emit('dach');
+    if(!dachGesagt){dachGesagt=true;hint('Wow, bist du hoch oben!',3000);}
+  } else if(pl.y<1)dachFrei=true;
+}
 function updateWalk(dt){
   const ox=pl.x,oz=pl.z,{x,y}=input(),s=Math.sin(pl.yaw),c=Math.cos(pl.yaw),fwd=-y,sp=4.4;
   pl.x+=(-s*fwd+c*x)*sp*dt; pl.z+=(-c*fwd-s*x)*sp*dt;
-  const p={x:pl.x,z:pl.z}; resolve(p,.32); resolve(p,.32); pushTrains(p,.32); pl.x=p.x; pl.z=p.z;
+  const p={x:pl.x,z:pl.z,y:pl.y}; resolve(p,.32); resolve(p,.32); pushTrains(p,.32); pl.x=p.x; pl.z=p.z;
   if(!canStand(pl.x,pl.z)&&canStand(ox,oz)){pl.x=ox;pl.z=oz;}
+  // Stockwerke und Treppen: nur dorthin, wo der Boden höchstens eine Stufe höher oder tiefer liegt.
+  // Geht der Schritt schräg nicht, wird versucht, an der Kante entlang zu rutschen.
+  if(!canStep(pl.x,pl.z,pl.y)&&canStep(ox,oz,pl.y)){
+    if(canStep(pl.x,oz,pl.y))pl.z=oz; else if(canStep(ox,pl.z,pl.y))pl.x=ox; else{pl.x=ox;pl.z=oz;}
+  }
+  followGround(dt);
   const deck=onDeck(pl.x,pl.z);
   const moving=Math.hypot(x,y)>.1; pl.bob+=moving?dt*9:0;
-  walkCam.position.set(pl.x,1.55+(deck?.31:0)+(moving?Math.sin(pl.bob)*.04:0),pl.z); walkCam.rotation.set(pl.pitch,pl.yaw,0);
-  $('#btnEnter').hidden=!nearestVehicle();
+  walkCam.position.set(pl.x,1.55+pl.y+(deck?.31:0)+(moving?Math.sin(pl.bob)*.04:0),pl.z); walkCam.rotation.set(pl.pitch,pl.yaw,0);
+  $('#btnEnter').hidden=!(pl.y<1&&nearestVehicle());
   $('#btnSail').hidden=!(deck&&deck.state==='dock');
 }
 function boatOk(x,z){const t=tileAt(x,z);if(!t)return false;const g=gAt(t.i,t.j);return (g==='wasser'||g==='meer'||g==='anleger'||g==='seetor')&&((game.driveCar&&game.driveCar.diving)||!onDeck(x,z));}

@@ -28,6 +28,7 @@
 //   'auftrag:fortschritt' Ein Schritt eines Auftrags geschafft. Daten: { id, cnt }
 //   'auftrag:fertig'    Auftrag erledigt, Taler warten im Auftragshaus. Daten: { id }
 //   'auftrag:abgeholt'  Taler für einen Auftrag abgeholt. Daten: { id, taler }
+//   'dach'              Spielfigur ist oben auf dem Dach angekommen (pl.y ab 11.5). Einmal pro Aufstieg, wieder erst nach pl.y unter 1
 // Nur im ausgebauten Aufgabenbuch (src/extras/aufgabenbuch): 'aufgabe:geschafft', 'kapitel:geschafft', 'aufgaben:geladen'.
 
 const handlers = new Map();

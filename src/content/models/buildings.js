@@ -18,7 +18,8 @@ function shell(g,cols,o){
   box(g,wm,sw,h,t,hw-sw/2,h/2,hd-t/2); cols.push(['b',hw-sw,hw,hd-t,hd]);
   box(g,wm,doorW,h-doorH,t,0,doorH+(h-doorH)/2,hd-t/2);
   box(g,o.floor||'#C8955B',w-2*t,.04,d-2*t,0,.02,0,false);
-  box(g,'#FBF7EE',w-2*t,.04,d-2*t,0,h-.03,0,false);
+  // Decke (o.ceil===false: ohne, z. B. wenn darüber ein Treppenloch ist)
+  if(o.ceil!==false)box(g,'#FBF7EE',w-2*t,.04,d-2*t,0,h-.03,0,false);
   const pane=(x,z,r)=>{const m=mesh(BX(winW,winH,t+.05),winMat,x,winY,z,g,false);m.rotation.y=r;const s=mesh(BX(winW+.14,.06,t+.16),'#FFFFFF',x,winY-winH/2-.03,z,g,false);s.rotation.y=r;};
   pane(-w/4,-hd+t/2,0); pane(w/4,-hd+t/2,0);
   pane(-hw+t/2,0,Math.PI/2); pane(hw-t/2,0,Math.PI/2);

@@ -293,4 +293,45 @@ export const scenarios = {
     await frames(page, 5);
     await snap('importiert', { worlds: await page.evaluate(() => JSON.parse(localStorage.getItem('kunos-welten') || '[]').map((w) => w.name)) });
   },
+  // Hochhaus: durch die Tür, alle Treppen hoch bis aufs Dach, dann oben abreißen
+  async hochhaus({ page, snap }) {
+    await api(page, 'emptyWorld');
+    await api(page, 'give', 0, 50);
+    await place(page, 'hochhaus', [[9, 9]]);
+    await frames(page, 10);
+    await api(page, 'startWalk');
+    const c = await api(page, 'center', 9, 9);
+    await api(page, 'setPl', c.x, c.z + 1.2, 0);
+    await frames(page, 5);
+    const y = () => page.evaluate(() => window.__cubo.fp().plY || 0);
+    // Lauf 1 an der linken Wand nach hinten, oben nach rechts in die Mitte
+    await hold(page, 'a', 20);
+    await hold(page, 'w', 45);
+    await hold(page, 'd', 12);
+    await api(page, 'look', Math.PI, -0.35);
+    await frames(page, 10);
+    await snap('erster-stock');
+    if (Math.abs((await y()) - 3) > 0.05) throw new Error('nicht im ersten Stock: ' + (await y()));
+    await api(page, 'look', 0, -0.05);
+    // Lauf 2 rechts nach vorn, Lauf 3 links nach hinten, Lauf 4 rechts nach vorn aufs Dach
+    await hold(page, 'd', 20);
+    await hold(page, 's', 45);
+    await hold(page, 'a', 35);
+    await hold(page, 'w', 45);
+    await hold(page, 'd', 35);
+    await hold(page, 's', 45);
+    await hold(page, 'a', 12);
+    await api(page, 'look', Math.PI * 0.75, -0.25);
+    await frames(page, 10);
+    await snap('dach');
+    const fp = await page.evaluate(() => window.__cubo.fp());
+    const top = fp.plY || 0;
+    if (top < 11.5 || top > 12.5) throw new Error('nicht auf dem Dach: ' + top);
+    if (Math.abs(fp.pl[0] - c.x) > 2 || Math.abs(fp.pl[1] - c.z) > 2) throw new Error('nicht im Hochhaus: ' + fp.pl);
+    // Abreißen, während die Figur oben steht: sie landet auf dem Boden
+    await place(page, 'radierer', [[9, 9]]);
+    await frames(page, 10);
+    await snap('abgerissen');
+    if ((await y()) !== 0) throw new Error('nach dem Abriss nicht am Boden: ' + (await y()));
+  },
 };
