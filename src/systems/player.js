@@ -75,7 +75,7 @@ function updateWalk(dt){
 function boatOk(x,z){const t=tileAt(x,z);if(!t)return false;const g=gAt(t.i,t.j);return (g==='wasser'||g==='meer'||g==='anleger'||g==='seetor')&&((game.driveCar&&game.driveCar.diving)||!onDeck(x,z));}
 function camFree(car,back){let free=1.2;for(let bb=1.6;bb<=back;bb+=.4){if(resolve({x:car.x-Math.sin(car.h)*bb,z:car.z-Math.cos(car.h)*bb},.35))break;free=bb;}return free;}
 function updateDrive(dt){
-  const car=game.driveCar,spec=ITEMS[car.type],inp=input(),boat=!!spec.boat,x=fishing?0:inp.x,y=fishing?0:inp.y,thr=-y;
+  const car=game.driveCar,spec=ITEMS[car.type],inp=input(),boat=!!spec.boat,x=fishing||game.netOut?0:inp.x,y=fishing||game.netOut?0:inp.y,thr=-y;
   car.v+=thr*9*dt; car.v*=1-(Math.abs(thr)>.1?.25:1.4)*dt; car.v=clamp(car.v,-5,spec.max);
   car.h-=x*dt*2.1*clamp(car.v/4,-1,1);
   const ox=car.x,oz=car.z;

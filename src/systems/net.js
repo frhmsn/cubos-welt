@@ -34,13 +34,30 @@ const netMesh = (() => {
   g.visible = false; g.frustumCulled = false; scene.add(g); return g;
 })();
 
-function clear() { net = null; game.netOut = false; netMesh.visible = false; }
+let protT = null;
+function clear() { clearTimeout(protT); net = null; game.netOut = false; netMesh.visible = false; }
+
+const wet = (x, z) => { const t = tileAt(x, z); return !!t && isWater(t.i, t.j); };
+/** Größter Anteil (1 bis MIN_S) des Netzes, der an dieser Stelle ganz auf Wasser liegt, sonst 0. */
+const MIN_S = 1.2 / R;
+function fit(x, z) {
+  if (!wet(x, z)) return 0;
+  for (const s of [1, 0.8, 0.65, MIN_S]) { const r = R * s; if (wet(x + r, z) && wet(x - r, z) && wet(x, z + r) && wet(x, z - r)) return s; }
+  return 0;
+}
 
 function cast() {
-  const c = game.driveCar; c.v = 0;
-  let x = c.x + Math.sin(c.h) * 4.2, z = c.z + Math.cos(c.h) * 4.2;
-  if (!isWater(...(t => t ? [t.i, t.j] : [-1, -1])(tileAt(x, z)))) { x = c.x + Math.sin(c.h) * 2.6; z = c.z + Math.cos(c.h) * 2.6; }
-  net = { phase: 'grow', t: 0, x, z, from: { x: c.x, z: c.z } };
+  const c = game.driveCar, fx = Math.sin(c.h), fz = Math.cos(c.h);
+  let best = null;
+  for (const [f, l] of [[4.2, 0], [3.4, 0], [2.6, 0], [0, 3.4], [0, -3.4]]) {
+    const x = c.x + fx * f + fz * l, z = c.z + fz * f - fx * l, s = fit(x, z);
+    if (s > 0 && (!best || s > best.s)) best = { x, z, s };
+    if (best && best.s === 1) break;
+  }
+  if (!best) { hint('Hier ist kein Wasser für das Netz. Fahr weiter raus aufs Wasser.', 3500); return; }
+  c.v = 0;
+  const { x, z, s } = best;
+  net = { phase: 'grow', t: 0, x, z, s, from: { x: c.x, z: c.z } };
   game.netOut = true; netMesh.visible = true; netMesh.scale.setScalar(0.01); netMesh.position.set(x, 0.06, z);
   tone(700, 0.25, 'sine', 0.06, 0, 0.4); splash(x, z);
 }
@@ -70,7 +87,7 @@ function say(res) {
   else if (res.n === 1) hint('Ein Fisch im Netz! Ab in den Eimer!', 3500);
   else if (res.prot) hint(`Ein ${FISH[res.prot].label}! Der schlüpft durchs Netz.`, 3500);
   else hint('Das Netz ist leer. Fahr weiter raus aufs Wasser.', 3500);
-  if (res.n && res.prot) setTimeout(() => hint(`Ein ${FISH[res.prot].label}! Der schlüpft durchs Netz.`, 3000), 3600);
+  if (res.n && res.prot) protT = setTimeout(() => hint(`Ein ${FISH[res.prot].label}! Der schlüpft durchs Netz.`, 3000), 3600);
 }
 
 function update(dt) {
@@ -79,14 +96,14 @@ function update(dt) {
   if (!isBoat()) { clear(); return; }
   const c = game.driveCar; net.t += dt;
   if (net.phase === 'grow') {
-    const k = Math.min(1, net.t / GROW); netMesh.scale.setScalar(Math.max(0.01, k));
+    const k = Math.min(1, net.t / GROW); netMesh.scale.setScalar(Math.max(0.01, k * net.s));
     if (k >= 1) { net.phase = 'lie'; net.t = 0; }
   } else if (net.phase === 'lie') {
     netMesh.position.y = 0.06 + Math.sin(net.t * 3) * 0.02;
     if (net.t >= LIE) { net.phase = 'haul'; net.t = 0; net.res = haul(); }
   } else {
     const k = Math.min(1, net.t / HAUL);
-    netMesh.position.set(net.x + (c.x - net.x) * k, 0.06 + k * 0.5, net.z + (c.z - net.z) * k); netMesh.scale.setScalar(Math.max(0.01, 1 - k * 0.9));
+    netMesh.position.set(net.x + (c.x - net.x) * k, 0.06 + k * 0.5, net.z + (c.z - net.z) * k); netMesh.scale.setScalar(Math.max(0.01, (1 - k * 0.9) * net.s));
     if (k >= 1) { const res = net.res; clear(); dry = DRY; $('#btnNet').classList.add('dry'); say(res); emit('netz', { fische: res.n }); }
   }
 }
