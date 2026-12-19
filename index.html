@@ -9169,6 +9169,10 @@ function makePlate(fish) {
     const f = fishModel(fish);
     f.scale.setScalar(0.28);
     f.position.y = 0.06;
+    const gold = M("#C98A3A");
+    f.traverse((o) => {
+      if (o.isMesh) o.material = gold;
+    });
     g.add(f);
   } else {
     const b = mesh(new THREE.BoxGeometry(0.3, 0.1, 0.16), M("#B9803F"), 0, 0.08, 0, g);
@@ -9179,7 +9183,7 @@ function makePlate(fish) {
 function update(dt) {
   if (plate) {
     plate.t += dt;
-    if (plate.t >= SHOW) {
+    if (plate.t >= SHOW || ![...tables.values()].includes(plate.table)) {
       scene.remove(plate.g);
       disposeGroup(plate.g);
       plate = null;
@@ -9206,7 +9210,7 @@ eatBtn.addEventListener("click", () => {
   const g = makePlate(fish);
   g.position.set(near.x, TOP, near.z);
   scene.add(g);
-  plate = { g, t: 0 };
+  plate = { g, t: 0, table: near };
   tone(260, 0.08, "triangle", 0.07);
   tone(330, 0.08, "triangle", 0.07, 0.18);
   tone(290, 0.1, "triangle", 0.06, 0.36);
