@@ -33,7 +33,7 @@ function setMode(m){
   $('#inv').hidden=m!=='build'; $('#btnRot').hidden=m!=='build';
   const moving=m==='walk'||m==='drive'||m==='ride',ctl=m==='walk'||m==='drive';
   $('#pad').hidden=!ctl; $('#joy').hidden=!ctl; $('#walkBtns').hidden=!moving;
-  $('#btnEnter').hidden=true; $('#btnSail').hidden=true; $('#btnFish').hidden=true; $('#btnDive').hidden=true; if(fishing)stopFishing();
+  $('#btnEnter').hidden=true; $('#btnSail').hidden=true; $('#btnFish').hidden=true; $('#btnNet').hidden=true; $('#btnDive').hidden=true; if(fishing)stopFishing();
   if(m!=='drive'&&game.driveCar)forceSurface(game.driveCar);
   $('#btnHonk').hidden=!(m==='drive'||m==='ride'); $('#honkTxt').textContent=m==='ride'?'Pfeifen':'Hupen';
   $('#btnExit').hidden=m!=='drive'; $('#btnExit').classList.remove('hot');
@@ -61,7 +61,7 @@ function enterCar(car){
   {const f=camFree(car,6);walkCam.position.set(car.x-Math.sin(car.h)*f,Math.min(3.3,1.2+f*.33),car.z-Math.cos(car.h)*f);}
   setMode('drive'); honk(car.type);
   if(ITEMS[car.type].sub){car.diving=false;car.dive=0;updDiveBtn(car);$('#btnDive').hidden=false;hint('Tippe auf Abtauchen und fahr unter Wasser zu den Fischen!',4000);}
-  else if(ITEMS[car.type].boat){$('#btnFish').hidden=false;hint(fishes.length?'Fahr zu den Schatten im Wasser. Das sind Fische! Dann tippe auf Angeln.':'Fische gibt es im Meer. Mal mit dem Feld „Meer" ein großes Meer.',4500);}
+  else if(ITEMS[car.type].boat){$('#btnFish').hidden=false;$('#btnNet').hidden=!ITEMS[car.type].net;hint(fishes.length?'Fahr zu den Schatten im Wasser. Das sind Fische! Dann tippe auf Angeln.':'Fische gibt es im Meer. Mal mit dem Feld „Meer" ein großes Meer.',4500);}
   else hint('Links lenken und Gas geben. Brumm!');
   emit('eingestiegen',{type:car.type});
 }

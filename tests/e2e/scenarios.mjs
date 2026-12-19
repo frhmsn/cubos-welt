@@ -210,6 +210,22 @@ export const scenarios = {
     await snap('nach-einholen');
   },
 
+  async netz({ page, snap }) {
+    await place(page, 'boot', [[6, 18]]);
+    await place(page, 'fx_karpfen', [[6, 19], [5, 19]]);
+    await frames(page, 30);
+    await api(page, 'enterCar', 'boot');
+    await frames(page, 30);
+    await click(page, '#btnNet');
+    await frames(page, 60);
+    await snap('netz-draussen');
+    await frames(page, 300);
+    await snap('netz-eingeholt');
+    await click(page, '#btnNet');
+    await frames(page, 30);
+    await snap('netz-trocknet');
+  },
+
   async uboot({ page, snap }) {
     await place(page, 'uboot', [[4, 18]]);
     await place(page, 'fx_hai', [[4, 19]]);

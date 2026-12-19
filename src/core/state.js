@@ -11,6 +11,8 @@ export const game = {
   stState: '',       // was das Bahnhof-Panel gerade zeigt
   gest: null,        // laufende Touch-Geste im Baumodus (Zoomen, Drehen)
 
+  netOut: false,     // Netz am Fischerboot ist draußen (systems/net.js), dann ist das Angeln gesperrt
+
   // ---------- Bauen ----------
   sel: 'hand',       // ausgewähltes Ding im Inventar (ID aus content/catalog.js)
   curCat: 'land',    // offene Inventar-Kategorie

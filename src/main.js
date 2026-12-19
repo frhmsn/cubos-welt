@@ -5,6 +5,7 @@ import './debug.js'; // Test-Schnittstelle (nur aktiv in Tests)
 import './ui/worlds-menu.js';
 import './ui/fullscreen.js';
 import './ui/places.js';
+import './systems/net.js';
 import { game } from './core/state.js';
 import { setMode } from './ui/modes.js';
 import { makeThumbs, renderCats, renderItems, select } from './ui/inventory.js';

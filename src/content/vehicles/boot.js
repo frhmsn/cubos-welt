@@ -5,6 +5,7 @@ export default {
   category: 'see', // Inventar-Kategorie: 'auto' oder 'see'
   speed: 3, max: 9, // Beschleunigung und Höchstgeschwindigkeit
   boat: true, // fährt nur auf Wasser, man kann damit angeln
+  net: true, // hat einen Knopf Netz (systems/net.js): wirft ein Netz aus und fängt zwei bis drei Fische
   // Fahrzeug schaut nach +z. Rückgabe optional: fertige Gruppe (sonst wird g zusammengefasst).
   model({ g, M, G, BX, bake, box, mesh, glassMat, headMat }) {
     const hull=M('#F4F4F2',{roughness:.5});

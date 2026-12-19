@@ -92,7 +92,7 @@ function updateDrive(dt){
   }
   else if(boat){car.g.position.set(car.x,Math.sin(lightTime*2.2)*.04,car.z);car.g.rotation.set(Math.sin(lightTime*1.7)*.03,car.h,Math.sin(lightTime*1.3)*.04);}
   else{car.g.position.set(car.x,deck?.31:0,car.z); car.g.rotation.y=car.h;}
-  $('#btnFish').hidden=!boat||!!spec.sub; $('#btnDive').hidden=!spec.sub;
+  $('#btnFish').hidden=!boat||!!spec.sub; $('#btnNet').hidden=!(boat&&spec.net); $('#btnDive').hidden=!spec.sub;
   if(spec.sub&&(car.dive||0)>.45){
     const fx=Math.sin(car.h),fz=Math.cos(car.h),k=1-Math.exp(-dt*4),cy=car.g.position.y;
     walkCam.position.x+=(car.x-fx*6.5-walkCam.position.x)*k;walkCam.position.z+=(car.z-fz*6.5-walkCam.position.z)*k;walkCam.position.y+=(Math.min(-.6,cy+1.7)-walkCam.position.y)*k;
