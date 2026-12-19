@@ -18,7 +18,7 @@ import { removeWhale, whales } from '../systems/whales.js';
 import { clearAquarium, fillAquarium } from '../systems/aquarium.js';
 import { clearTile } from '../systems/travel.js';
 import { hint } from '../ui/hint.js';
-import { FLAT, animals, aquariums, cars, cols, crossings, doors, ferries, flames, garages, groundM, isRail, isRoad, isWater, lightMap, objM, pops, rot, setWorldArrays, tiles, toWorld, trains } from './world-data.js';
+import { FLAT, animals, aquariums, cars, cols, crossings, doors, ferries, flames, floorToWorld, floors, garages, groundM, isRail, isRoad, isWater, lightMap, objM, pops, rot, setWorldArrays, tiles, toWorld, trains } from './world-data.js';
 import { saveSoon } from './autosave.js';
 
 // ---------- Welt-Zustand ----------
@@ -34,7 +34,7 @@ function resetTiles(nn){
   while(whales.length)removeWhale(whales[0]);
   game.rideTrain=null;
   if(nn){game.N=nn;game.HALF=game.N*TILE/2;updateBase();}
-  setWorldArrays(Array.from({length:game.N*game.N},()=>({g:'gras',o:null})),new Array(game.N*game.N).fill(null),new Array(game.N*game.N).fill(null),Array.from({length:game.N*game.N},()=>[]));
+  setWorldArrays(Array.from({length:game.N*game.N},()=>({g:'gras',o:null})),new Array(game.N*game.N).fill(null),new Array(game.N*game.N).fill(null),Array.from({length:game.N*game.N},()=>[]),Array.from({length:game.N*game.N},()=>[]));
   while(cars.length){const c=cars.pop();scene.remove(c.g);disposeGroup(c.g);}
   while(animals.length){const a=animals.pop();scene.remove(a.g);disposeGroup(a.g);}
 }
@@ -65,11 +65,12 @@ function rebuildGround(i,j){
 }
 function freeze(grp){grp.updateMatrix();grp.matrixAutoUpdate=false;for(const m of grp.children){m.updateMatrix();if(!m.userData.keep){m.matrixAutoUpdate=false;}}grp.updateMatrixWorld(true);}
 function rebuildObj(i,j,pop){
-  const k=I(i,j); if(objM[k]){dropObj(objM[k]);objM[k]=null;} cols[k]=[];
+  const k=I(i,j); if(objM[k]){dropObj(objM[k]);objM[k]=null;} cols[k]=[];floors[k]=[];
   const o=tiles[k].o; if(!o)return;
   const mdl=MODELS[o.t](o.s,o); const grp=bake(mdl.g); const c=center(i,j);
   grp.position.set(c.x,0,c.z); grp.rotation.y=o.r*Math.PI/2; scene.add(grp); objM[k]=grp; freeze(grp);
   cols[k]=mdl.cols.map(cl=>toWorld(cl,o.r,c));
+  floors[k]=(mdl.floors||[]).map(f=>floorToWorld(f,o.r,c));
   let ls=mdl.lights;
   if(!ls&&ITEMS[o.t].house)ls=[[0,o.t==='hochhaus'?2.5:2.4,0,0xffd9a0,1.1,6.5]];
   if(ls&&ls.length)lightMap.set(grp,ls.map(l=>{const p=rot(l[0],l[2],o.r);return{x:c.x+p[0],y:l[1],z:c.z+p[1],c:l[3],i:l[4],d:l[5],f:l[6]||0};}));
@@ -88,9 +89,9 @@ function rebuildObj(i,j,pop){
 function expandWorld(){
   if(game.N+2*GROW>MAX_N){nope();hint('Größer geht es nicht. Die Welt ist schon riesig!',3000);return;}
   const oN=game.N,nN=game.N+2*GROW,len=nN*nN;
-  const nt=Array.from({length:len},()=>({g:'gras',o:null})),ng=new Array(len).fill(null),no=new Array(len).fill(null),nc=Array.from({length:len},()=>[]);
-  for(let j=0;j<oN;j++)for(let i=0;i<oN;i++){const a=j*oN+i,b=(j+GROW)*nN+(i+GROW);nt[b]=tiles[a];ng[b]=groundM[a];no[b]=objM[a];nc[b]=cols[a];}
-  game.N=nN;game.HALF=game.N*TILE/2;setWorldArrays(nt,ng,no,nc);updateBase();
+  const nt=Array.from({length:len},()=>({g:'gras',o:null})),ng=new Array(len).fill(null),no=new Array(len).fill(null),nc=Array.from({length:len},()=>[]),nf=Array.from({length:len},()=>[]);
+  for(let j=0;j<oN;j++)for(let i=0;i<oN;i++){const a=j*oN+i,b=(j+GROW)*nN+(i+GROW);nt[b]=tiles[a];ng[b]=groundM[a];no[b]=objM[a];nc[b]=cols[a];nf[b]=floors[a];}
+  game.N=nN;game.HALF=game.N*TILE/2;setWorldArrays(nt,ng,no,nc,nf);updateBase();
   for(const c of cars)if(c.mode==='ai'){c.i+=GROW;c.j+=GROW;}
   const remap=k=>k==null||k<0?k:(Math.floor(k/oN)+GROW)*nN+(k%oN)+GROW;
   for(const tr of trains){tr.i+=GROW;tr.j+=GROW;tr.lastStop=remap(tr.lastStop);tr.stopK=remap(tr.stopK);}

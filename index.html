@@ -1831,7 +1831,7 @@ function updateBase() {
   skirt.scale.set(game.N * TILE + 0.02, 1, game.N * TILE + 0.02);
 }
 updateBase();
-let tiles = [], groundM = [], objM = [], cols = [];
+let tiles = [], groundM = [], objM = [], cols = [], floors = [];
 const cars = [], animals = [], pops = [];
 const lightMap = /* @__PURE__ */ new Map(), doors = /* @__PURE__ */ new Map(), garages = /* @__PURE__ */ new Map(), flames = /* @__PURE__ */ new Map(), crossings = /* @__PURE__ */ new Map(), aquariums = /* @__PURE__ */ new Map();
 const trains = [], ferries = [];
@@ -1859,7 +1859,22 @@ function toWorld(cl, r2, c) {
     return { c: 1, x: p[0] + c.x, z: p[1] + c.z, r: cl[3] };
   }
   const a = rot(cl[1], cl[3], r2), b = rot(cl[2], cl[4], r2);
+  if (cl.length > 6) return { c: 0, y0: cl[5], y1: cl[6], x0: Math.min(a[0], b[0]) + c.x, x1: Math.max(a[0], b[0]) + c.x, z0: Math.min(a[1], b[1]) + c.z, z1: Math.max(a[1], b[1]) + c.z };
   return { c: 0, x0: Math.min(a[0], b[0]) + c.x, x1: Math.max(a[0], b[0]) + c.x, z0: Math.min(a[1], b[1]) + c.z, z1: Math.max(a[1], b[1]) + c.z };
+}
+function floorToWorld(f, r2, c) {
+  const a = rot(f.x0, f.z0, r2), b = rot(f.x1, f.z1, r2);
+  const o = { x0: Math.min(a[0], b[0]) + c.x, x1: Math.max(a[0], b[0]) + c.x, z0: Math.min(a[1], b[1]) + c.z, z1: Math.max(a[1], b[1]) + c.z };
+  if (f.y !== void 0 && f.ax === void 0) {
+    o.y = f.y;
+    return o;
+  }
+  const lz = f.ax !== "x", s0 = lz ? rot(0, f.z0, r2) : rot(f.x0, 0, r2), s1 = lz ? rot(0, f.z1, r2) : rot(f.x1, 0, r2);
+  const dx = s1[0] - s0[0], dz = s1[1] - s0[1], alongX = Math.abs(dx) > Math.abs(dz), up = alongX ? dx > 0 : dz > 0;
+  o.ax = alongX ? "x" : "z";
+  o.y0 = up ? f.y0 : f.y1;
+  o.y1 = up ? f.y1 : f.y0;
+  return o;
 }
 function freeAt(i, j) {
   if (!inb(i, j)) return false;
@@ -1871,11 +1886,12 @@ function orient(i, j) {
   for (let d = 0; d < 4; d++) if (freeAt(i + DIRS[d][0], j + DIRS[d][1])) return d;
   return 0;
 }
-function setWorldArrays(t2, g, o, c) {
+function setWorldArrays(t2, g, o, c, f) {
   tiles = t2;
   groundM = g;
   objM = o;
   cols = c;
+  floors = f || c.map(() => []);
 }
 const railMat = M("#9097A0", { metalness: 0.6, roughness: 0.35 });
 const darkMat = new THREE.MeshBasicMaterial({ color: 526603 });
@@ -3072,7 +3088,7 @@ function resetTiles(nn) {
     game.HALF = game.N * TILE / 2;
     updateBase();
   }
-  setWorldArrays(Array.from({ length: game.N * game.N }, () => ({ g: "gras", o: null })), new Array(game.N * game.N).fill(null), new Array(game.N * game.N).fill(null), Array.from({ length: game.N * game.N }, () => []));
+  setWorldArrays(Array.from({ length: game.N * game.N }, () => ({ g: "gras", o: null })), new Array(game.N * game.N).fill(null), new Array(game.N * game.N).fill(null), Array.from({ length: game.N * game.N }, () => []), Array.from({ length: game.N * game.N }, () => []));
   while (cars.length) {
     const c = cars.pop();
     scene.remove(c.g);
@@ -3168,6 +3184,7 @@ function rebuildObj(i, j, pop) {
     objM[k] = null;
   }
   cols[k] = [];
+  floors[k] = [];
   const o = tiles[k].o;
   if (!o) return;
   const mdl = MODELS[o.t](o.s, o);
@@ -3179,6 +3196,7 @@ function rebuildObj(i, j, pop) {
   objM[k] = grp;
   freeze(grp);
   cols[k] = mdl.cols.map((cl) => toWorld(cl, o.r, c));
+  floors[k] = (mdl.floors || []).map((f) => floorToWorld(f, o.r, c));
   let ls = mdl.lights;
   if (!ls && ITEMS[o.t].house) ls = [[0, o.t === "hochhaus" ? 2.5 : 2.4, 0, 16767392, 1.1, 6.5]];
   if (ls && ls.length) lightMap.set(grp, ls.map((l) => {
@@ -3212,17 +3230,18 @@ function expandWorld() {
     return;
   }
   const oN = game.N, nN = game.N + 2 * GROW, len = nN * nN;
-  const nt = Array.from({ length: len }, () => ({ g: "gras", o: null })), ng = new Array(len).fill(null), no = new Array(len).fill(null), nc = Array.from({ length: len }, () => []);
+  const nt = Array.from({ length: len }, () => ({ g: "gras", o: null })), ng = new Array(len).fill(null), no = new Array(len).fill(null), nc = Array.from({ length: len }, () => []), nf = Array.from({ length: len }, () => []);
   for (let j = 0; j < oN; j++) for (let i = 0; i < oN; i++) {
     const a = j * oN + i, b = (j + GROW) * nN + (i + GROW);
     nt[b] = tiles[a];
     ng[b] = groundM[a];
     no[b] = objM[a];
     nc[b] = cols[a];
+    nf[b] = floors[a];
   }
   game.N = nN;
   game.HALF = game.N * TILE / 2;
-  setWorldArrays(nt, ng, no, nc);
+  setWorldArrays(nt, ng, no, nc, nf);
   updateBase();
   for (const c of cars) if (c.mode === "ai") {
     c.i += GROW;
@@ -4659,7 +4678,46 @@ canvas.addEventListener("wheel", (e) => {
 }, { passive: false });
 document.addEventListener("gesturestart", (e) => e.preventDefault());
 document.addEventListener("contextmenu", (e) => e.preventDefault());
+const STEP = 0.55, HEAD = 1.8;
+function surface(f, x, z) {
+  if (x < f.x0 || x > f.x1 || z < f.z0 || z > f.z1) return null;
+  if (f.ax === void 0) return f.y;
+  const a = f.ax === "x" ? f.x0 : f.z0, b = f.ax === "x" ? f.x1 : f.z1, v = f.ax === "x" ? x : z, t2 = b > a ? (v - a) / (b - a) : 0;
+  return f.y0 + (f.y1 - f.y0) * t2;
+}
+function groundAt(list, x, z, y, step = STEP) {
+  let best = 0;
+  for (const f of list) {
+    const h = surface(f, x, z);
+    if (h !== null && h <= y + step && h > best) best = h;
+  }
+  return best;
+}
+function canStepOn(list, x, z, y, step = STEP) {
+  for (const f of list) {
+    const h = surface(f, x, z);
+    if (h !== null && h > y + step && h < y + HEAD) return false;
+  }
+  return Math.abs(groundAt(list, x, z, y, step) - y) <= step;
+}
+function wallBlocks(c, y) {
+  return c.y0 === void 0 || y + 0.5 >= c.y0 && y < c.y1;
+}
+function near$1(x, z) {
+  const ti = Math.floor((x + game.HALF) / TILE), tj = Math.floor((z + game.HALF) / TILE), out = [];
+  for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+    const i = ti + di, j = tj + dj;
+    if (inb(i, j)) {
+      const l = floors[I(i, j)];
+      if (l && l.length) out.push(...l);
+    }
+  }
+  return out;
+}
+const heightAt = (x, z, y) => groundAt(near$1(x, z), x, z, y);
+const canStep = (x, z, y) => canStepOn(near$1(x, z), x, z, y);
 function resolve(p, rad) {
+  const py = p.y || 0;
   let hit = false;
   const ti = Math.floor((p.x + game.HALF) / TILE), tj = Math.floor((p.z + game.HALF) / TILE);
   for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
@@ -4667,7 +4725,7 @@ function resolve(p, rad) {
     if (!inb(i, j)) continue;
     const gm = groundM[I(i, j)], lists = gm && gm.userData.cols && gm.userData.cols.length ? [cols[I(i, j)], gm.userData.cols] : [cols[I(i, j)]];
     for (const list of lists) for (const c of list) {
-      if (c.off) continue;
+      if (c.off || !wallBlocks(c, py)) continue;
       if (c.c) {
         const dx = p.x - c.x, dz = p.z - c.z, dd = Math.hypot(dx, dz), m = rad + c.r;
         if (dd < m && dd > 1e-6) {
