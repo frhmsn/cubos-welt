@@ -25,8 +25,11 @@ export const ORDERS = [
   { id: 'insel-malen', text: 'Mal eine Insel ins Meer.', tip: 'Mit dem Insel-Pinsel ins Meer malen. Der Strand kommt von allein.', on: 'insel:gemalt', count: 4, taler: 5 },
   { id: 'nacht', text: 'Mach es Nacht.', tip: 'Oben rechts auf die Sonne tippen.', on: 'tageszeit', when: (d) => d.nacht, taler: 2 },
   { id: 'holz-zehn', text: 'Bring zehn Holz.', tip: 'Tannen geben mehr Holz als Bäume.', give: { holz: 10 }, taler: 15 },
+  { id: 'hochhaus-dach', text: 'Steig aufs Dach vom Hochhaus.', tip: 'Lauf mit dem Männchen ins Hochhaus und die Treppe hoch.', on: 'dach', taler: 4 },
+  { id: 'netz', text: 'Wirf das Netz aus.', tip: 'Steig ins Fischerboot und tippe auf Netz.', on: 'netz', taler: 4 },
+  { id: 'essen', text: 'Iss etwas im Haus.', tip: 'Lauf ins Haus zum Tisch und tippe auf Essen.', on: 'gegessen', taler: 3 },
 ];
 
 /** Ereignisse, auf die Aufträge hören dürfen (siehe core/events.js). */
-export const ORDER_EVENTS = ['fang:geaendert', 'reise', 'markt:verkauft', 'gebaut', 'baum:gefaellt', 'mitfahren', 'tauchen', 'aquarium:betreten', 'insel:gemalt', 'tageszeit', 'eingestiegen', 'gekauft'];
+export const ORDER_EVENTS = ['fang:geaendert', 'reise', 'markt:verkauft', 'gebaut', 'baum:gefaellt', 'mitfahren', 'tauchen', 'aquarium:betreten', 'insel:gemalt', 'tageszeit', 'eingestiegen', 'gekauft', 'dach', 'netz', 'gegessen'];
 export const ORDER_BY_ID = Object.fromEntries(ORDERS.map((o) => [o.id, o]));

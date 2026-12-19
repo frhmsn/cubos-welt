@@ -89,7 +89,7 @@ async function doTravel(dest){
     const k=ensurePortal('seetor'),gm=groundM[k],w=gm&&gm.userData.water!=null?gm.userData.water:1,dp=dockPose(k);
     const f=spawnFerry(dp.x,dp.z,Math.atan2(DIRS[w][0],DIRS[w][1]));f.wait=4;f.last=k;f.tgt=k;
     if(carType){const c=addCar(carType,f.x,f.z,f.h,false);c.g.position.y=.31;enterCar(c);}
-    else{pl.x=f.x;pl.z=f.z;pl.yaw=f.h+Math.PI;pl.pitch=-.05;setMode('walk');}
+    else{pl.x=f.x;pl.z=f.z;pl.y=0;pl.yaw=f.h+Math.PI;pl.pitch=-.05;setMode('walk');}
   }
   bc.x=0;bc.z=3;
   game.worldDirty=true;save();await saveWorld(false,true);

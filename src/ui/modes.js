@@ -33,7 +33,7 @@ function setMode(m){
   $('#inv').hidden=m!=='build'; $('#btnRot').hidden=m!=='build';
   const moving=m==='walk'||m==='drive'||m==='ride',ctl=m==='walk'||m==='drive';
   $('#pad').hidden=!ctl; $('#joy').hidden=!ctl; $('#walkBtns').hidden=!moving;
-  $('#btnEnter').hidden=true; $('#btnSail').hidden=true; $('#btnFish').hidden=true; $('#btnDive').hidden=true; if(fishing)stopFishing();
+  $('#btnEnter').hidden=true; $('#btnSail').hidden=true; $('#btnFish').hidden=true; $('#btnNet').hidden=true; $('#btnDive').hidden=true; if(fishing)stopFishing();
   if(m!=='drive'&&game.driveCar)forceSurface(game.driveCar);
   $('#btnHonk').hidden=!(m==='drive'||m==='ride'); $('#honkTxt').textContent=m==='ride'?'Pfeifen':'Hupen';
   $('#btnExit').hidden=m!=='drive'; $('#btnExit').classList.remove('hot');
@@ -44,7 +44,7 @@ function setMode(m){
   emit('modus',{mode:m});
 }
 function startWalk(){
-  pl.x=bc.x; pl.z=bc.z; pl.yaw=bc.yaw; pl.pitch=-.05;
+  pl.x=bc.x; pl.z=bc.z; pl.y=0; pl.yaw=bc.yaw; pl.pitch=-.05;
   let st=tileAt(bc.x,bc.z),to=st&&tiles[I(st.i,st.j)].o;
   if(to&&to.t==='teil'){const s0=to.s|0;st={i:st.i-(Math.floor(s0/3)-1),j:st.j-(s0%3-1)};to=inb(st.i,st.j)?tiles[I(st.i,st.j)].o:null;}
   if(to&&to.t==='aquarium'){const c=center(st.i,st.j),f=DIRS[to.r];pl.x=c.x+f[0]*(AQ_R+1.2);pl.z=c.z+f[1]*(AQ_R+1.2);pl.yaw=Math.atan2(f[0],f[1]);}
@@ -61,7 +61,7 @@ function enterCar(car){
   {const f=camFree(car,6);walkCam.position.set(car.x-Math.sin(car.h)*f,Math.min(3.3,1.2+f*.33),car.z-Math.cos(car.h)*f);}
   setMode('drive'); honk(car.type);
   if(ITEMS[car.type].sub){car.diving=false;car.dive=0;updDiveBtn(car);$('#btnDive').hidden=false;hint('Tippe auf Abtauchen und fahr unter Wasser zu den Fischen!',4000);}
-  else if(ITEMS[car.type].boat){$('#btnFish').hidden=false;hint(fishes.length?'Fahr zu den Schatten im Wasser. Das sind Fische! Dann tippe auf Angeln.':'Fische gibt es im Meer. Mal mit dem Feld „Meer" ein großes Meer.',4500);}
+  else if(ITEMS[car.type].boat){$('#btnFish').hidden=false;$('#btnNet').hidden=!ITEMS[car.type].net;hint(fishes.length?'Fahr zu den Schatten im Wasser. Das sind Fische! Dann tippe auf Angeln.':'Fische gibt es im Meer. Mal mit dem Feld „Meer" ein großes Meer.',4500);}
   else hint('Links lenken und Gas geben. Brumm!');
   emit('eingestiegen',{type:car.type});
 }
@@ -72,12 +72,12 @@ function exitCar(toBuild){
   if(ITEMS[car.type].boat&&!toBuild){
     let spot=null;for(const r of[1.8,2.4,3,3.6])for(let a=0;a<16&&!spot;a++){const x=car.x+Math.cos(a/16*6.283)*r,z=car.z+Math.sin(a/16*6.283)*r;const t=tileAt(x,z);if(t&&!isWater(t.i,t.j)&&canStand(x,z)&&!resolve({x,z},.32))spot={x,z};}
     if(!spot){nopeSnd();hint('Fahr ans Ufer, dann kannst du aussteigen.',2800);return;}
-    game.driveCar=null;pl.x=spot.x;pl.z=spot.z;pl.yaw=Math.atan2(car.x-spot.x,car.z-spot.z)+Math.PI;pl.pitch=-.05;
+    game.driveCar=null;pl.x=spot.x;pl.z=spot.z;pl.y=0;pl.yaw=Math.atan2(car.x-spot.x,car.z-spot.z)+Math.PI;pl.pitch=-.05;
     car.v=0;car.mode='park';saveSoon();setMode('walk');return;
   }
   game.driveCar=null;
   const rx=-Math.cos(car.h),rz=Math.sin(car.h);
-  pl.x=car.x+rx*1.9; pl.z=car.z+rz*1.9; pl.yaw=car.h+Math.PI; pl.pitch=-.05;
+  pl.x=car.x+rx*1.9; pl.z=car.z+rz*1.9; pl.y=0; pl.yaw=car.h+Math.PI; pl.pitch=-.05;
   const p={x:pl.x,z:pl.z}; for(let k=0;k<4;k++)resolve(p,.32); pl.x=p.x; pl.z=p.z;
   car.v=0; initAI(car); saveSoon();
   if(toBuild){bc.x=car.x;bc.z=car.z;setMode('build');}else setMode('walk');
@@ -94,7 +94,7 @@ function exitTrain(toBuild){
   if(toBuild){game.rideTrain=null;bc.x=tr.x;bc.z=tr.z;bc.d=Math.min(bc.d,40);setMode('build');return;}
   if(!(tr.state==='halt'&&tr.atStation&&tr.stopK!=null)){nopeSnd();hint('Aussteigen geht, wenn der Zug am Bahnhof hält.',2500);return;}
   const k=tr.stopK,gm=groundM[k],c=center(k%game.N,Math.floor(k/game.N)),sd=(gm&&gm.userData.side)||[1.5,0];
-  pl.x=c.x+sd[0];pl.z=c.z+sd[1];pl.yaw=Math.atan2(sd[0],sd[1]);pl.pitch=-.05;
+  pl.x=c.x+sd[0];pl.z=c.z+sd[1];pl.y=0;pl.yaw=Math.atan2(sd[0],sd[1]);pl.pitch=-.05;
   game.rideTrain=null; tr.go=true; tr.wait=2.5; setMode('walk'); hint('Tschüss Zug!',1800);
 }
 function updateRide(dt){

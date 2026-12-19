@@ -21,6 +21,7 @@
 //   'baum:gefaellt'     Baum mit dem Männchen gefällt. Daten: { type, holz }
 //   'markt:verkauft'    Fische auf dem Markt verkauft. Daten: { fische, taler }
 //   'gekauft'           Etwas mit Talern gekauft. Daten: { id }
+//   'gegessen'          Am Tisch im Haus gegessen. Daten: { fisch } (true: es war ein Fisch, sonst Brot)
 //   'tuer'              Tür auf- oder zugemacht. Daten: { auf }
 //   'ort:antippen'      Im Baumodus ein Auftragshaus oder einen Markt angetippt. Daten: { station }
 //   'kaufen:frage'      Gesperrtes Ding im Inventar angetippt, Kaufen-Fenster soll aufgehen. Daten: { id }
@@ -28,6 +29,8 @@
 //   'auftrag:fortschritt' Ein Schritt eines Auftrags geschafft. Daten: { id, cnt }
 //   'auftrag:fertig'    Auftrag erledigt, Taler warten im Auftragshaus. Daten: { id }
 //   'auftrag:abgeholt'  Taler für einen Auftrag abgeholt. Daten: { id, taler }
+//   'dach'              Spielfigur ist oben auf dem Dach angekommen (pl.y ab 11.5). Einmal pro Aufstieg, wieder erst nach pl.y unter 1
+//   'netz'              Netz am Fischerboot eingeholt. Daten: { fische } (Anzahl im Eimer, auch 0)
 // Nur im ausgebauten Aufgabenbuch (src/extras/aufgabenbuch): 'aufgabe:geschafft', 'kapitel:geschafft', 'aufgaben:geladen'.
 
 const handlers = new Map();

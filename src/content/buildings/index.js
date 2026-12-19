@@ -22,5 +22,5 @@ export const BUILDING_LIST = [haus, villa, hochhaus, feuerwache, garage, auftrag
 export const BUILDING_BY_ID = Object.fromEntries(BUILDING_LIST.map((b) => [b.id, b]));
 const FLAGS = ['house', 'walkable', 'rot', 'paint', 'big'];
 /** Katalog-Eintrag (ITEMS) eines Gebäudes. */
-const VALUES = ['station', 'holz', 'chop'];
+const VALUES = ['station', 'holz', 'chop', 'essen'];
 export const buildingItem = (b) => Object.assign({ kind: 'obj', label: b.label }, ...FLAGS.filter((f) => b[f]).map((f) => ({ [f]: true })), ...VALUES.filter((f) => b[f]).map((f) => ({ [f]: b[f] })));

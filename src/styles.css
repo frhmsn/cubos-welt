@@ -167,6 +167,7 @@ button:focus-visible{outline:3px solid var(--sun-deep);outline-offset:2px;}
 #fade{position:fixed;inset:0;z-index:7;background:#0b4a72;opacity:0;pointer-events:none;transition:opacity .35s;}
 #fade.on{opacity:.85;transition:none;}
 #btnFish.hot{animation:pulse .5s infinite alternate;}
+#btnNet.dry{opacity:.5;}
 @keyframes pulse{to{transform:scale(1.08);}}
 #btnExit.hot{background:var(--sun);box-shadow:inset 0 -4px 0 var(--sun-deep),0 8px 18px rgba(20,40,60,.2);}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}

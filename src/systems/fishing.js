@@ -24,7 +24,9 @@ const bobber=(()=>{const g=new THREE.Group();mesh(G('bob1',()=>new THREE.SphereG
 const isBoat=()=>game.mode==='drive'&&game.driveCar&&ITEMS[game.driveCar.type].boat;
 function rodTip(){const c=game.driveCar,fx=Math.sin(c.h),fz=Math.cos(c.h),rx=Math.cos(c.h),rz=-Math.sin(c.h);return new THREE.Vector3(c.x+rx*.45+fx*1.25,1.75,c.z+rz*.45+fz*1.25);}
 function startFishing(){
-  if(!isBoat())return;const c=game.driveCar;c.v=0;
+  if(!isBoat())return;
+  if(game.netOut){hint('Das Netz ist noch draußen.',2200);return;}
+  const c=game.driveCar;c.v=0;
   let x=c.x+Math.sin(c.h)*4.2,z=c.z+Math.cos(c.h)*4.2;
   if(!isWater(...(t=>t?[t.i,t.j]:[-1,-1])(tileAt(x,z)))){x=c.x+Math.sin(c.h)*2.6;z=c.z+Math.cos(c.h)*2.6;}
   fishing={phase:'cast',t:0,x,z,wait:0,fish:null,biteT:0};

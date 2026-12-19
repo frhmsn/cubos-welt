@@ -210,6 +210,22 @@ export const scenarios = {
     await snap('nach-einholen');
   },
 
+  async netz({ page, snap }) {
+    await place(page, 'boot', [[6, 18]]);
+    await place(page, 'fx_karpfen', [[6, 19], [5, 19]]);
+    await frames(page, 30);
+    await api(page, 'enterCar', 'boot');
+    await frames(page, 30);
+    await click(page, '#btnNet');
+    await frames(page, 60);
+    await snap('netz-draussen');
+    await frames(page, 300);
+    await snap('netz-eingeholt');
+    await click(page, '#btnNet');
+    await frames(page, 30);
+    await snap('netz-trocknet');
+  },
+
   async uboot({ page, snap }) {
     await place(page, 'uboot', [[4, 18]]);
     await place(page, 'fx_hai', [[4, 19]]);
@@ -292,5 +308,83 @@ export const scenarios = {
     await page.waitForTimeout(1500);
     await frames(page, 5);
     await snap('importiert', { worlds: await page.evaluate(() => JSON.parse(localStorage.getItem('kunos-welten') || '[]').map((w) => w.name)) });
+  },
+  // Hochhaus: durch die Tür, alle Treppen hoch bis aufs Dach, dann oben abreißen
+  async hochhaus({ page, snap }) {
+    await api(page, 'emptyWorld');
+    await api(page, 'give', 0, 50);
+    await place(page, 'hochhaus', [[9, 9]]);
+    await frames(page, 10);
+    await api(page, 'startWalk');
+    const c = await api(page, 'center', 9, 9);
+    await api(page, 'setPl', c.x, c.z + 1.2, 0);
+    await frames(page, 5);
+    const y = () => page.evaluate(() => window.__cubo.fp().plY || 0);
+    // Lauf 1 an der linken Wand nach hinten, oben nach rechts in die Mitte
+    await hold(page, 'a', 20);
+    await hold(page, 'w', 45);
+    await hold(page, 'd', 12);
+    await api(page, 'look', Math.PI, -0.35);
+    await frames(page, 10);
+    await snap('erster-stock');
+    if (Math.abs((await y()) - 3) > 0.05) throw new Error('nicht im ersten Stock: ' + (await y()));
+    await api(page, 'look', 0, -0.05);
+    // Lauf 2 rechts nach vorn, Lauf 3 links nach hinten, Lauf 4 rechts nach vorn aufs Dach
+    await hold(page, 'd', 20);
+    await hold(page, 's', 45);
+    await hold(page, 'a', 35);
+    await hold(page, 'w', 45);
+    await hold(page, 'd', 35);
+    await hold(page, 's', 45);
+    await hold(page, 'a', 12);
+    await api(page, 'look', Math.PI * 0.75, -0.25);
+    await frames(page, 10);
+    await snap('dach');
+    const fp = await page.evaluate(() => window.__cubo.fp());
+    const top = fp.plY || 0;
+    if (top < 11.5 || top > 12.5) throw new Error('nicht auf dem Dach: ' + top);
+    if (Math.abs(fp.pl[0] - c.x) > 2 || Math.abs(fp.pl[1] - c.z) > 2) throw new Error('nicht im Hochhaus: ' + fp.pl);
+    // Abreißen, während die Figur oben steht: sie landet auf dem Boden
+    await place(page, 'radierer', [[9, 9]]);
+    await frames(page, 10);
+    await snap('abgerissen');
+    if ((await y()) !== 0) throw new Error('nach dem Abriss nicht am Boden: ' + (await y()));
+  },
+  // Essen im Haus: am Tisch erscheint der Knopf, mit Fisch im Eimer kommt ein Fisch auf den Teller, ohne Fisch Brot
+  async essen({ page, snap }) {
+    await api(page, 'emptyWorld');
+    await api(page, 'give', 0, 50, ['barsch', 'hecht', 'hecht']);
+    await place(page, 'haus', [[9, 9]]);
+    await frames(page, 10);
+    await api(page, 'startWalk');
+    const c = await api(page, 'center', 9, 9);
+    const eat = () => page.evaluate(() => ({ vis: !document.querySelector('#btnEat').hidden, fish: Object.values(window.__cubo.fp().rucksack.eimer).reduce((a, b) => a + b, 0) }));
+    await api(page, 'setPl', c.x, c.z + 1.2, 0);
+    await frames(page, 5);
+    if ((await eat()).vis) throw new Error('Essen schon an der Tür sichtbar');
+    // Draußen an der rechten und hinteren Wand: kein Essen
+    for (const [dx, dz] of [[2.0, -0.55], [0.72, -2.0]]) {
+      await api(page, 'setPl', c.x + dx, c.z + dz, 0);
+      await frames(page, 5);
+      if ((await eat()).vis) throw new Error('Essen draußen an der Wand sichtbar: ' + dx + ' ' + dz);
+    }
+    await api(page, 'setPl', c.x - 0.1, c.z - 0.55, 0);
+    await api(page, 'look', -Math.PI / 2, -0.5);
+    await frames(page, 5);
+    if (!(await eat()).vis) throw new Error('Essen am Tisch nicht sichtbar');
+    await click(page, '#btnEat');
+    await frames(page, 30);
+    await snap('fisch-auf-teller');
+    if ((await eat()).fish !== 2) throw new Error('Eimer nicht um 1 kleiner: ' + (await eat()).fish);
+    if ((await eat()).vis) throw new Error('Essen sichtbar, obwohl der Teller steht');
+    await frames(page, 300);
+    if (!(await eat()).vis) throw new Error('Essen nach dem Teller nicht wieder da');
+    // Leerer Eimer: Brot, nichts wird abgezogen
+    const r = await api(page, 'rucksack');
+    await api(page, 'rucksack', { ...r, eimer: {} });
+    await click(page, '#btnEat');
+    await frames(page, 30);
+    await snap('brot-auf-teller');
+    if ((await eat()).fish !== 0) throw new Error('Eimer nicht leer');
   },
 };

@@ -57,7 +57,8 @@ if (window.__CUBO_DEBUG) window.__cubo = {
   rideFirstTrain: () => { if (!trains[0]) return false; startRide(trains[0]); return true; },
   setCam: (x, z, d, yaw) => { bc.x = x; bc.z = z; if (d != null) bc.d = d; if (yaw != null) bc.yaw = yaw; },
   center: (i, j) => center(i, j),
-  setPl: (x, z, yaw) => { pl.x = x; pl.z = z; if (yaw != null) pl.yaw = yaw; },
+  setPl: (x, z, yaw) => { pl.x = x; pl.z = z; pl.y = 0; if (yaw != null) pl.yaw = yaw; },
+  look: (yaw, pitch) => { pl.yaw = yaw; if (pitch != null) pl.pitch = pitch; },
   setCatch: (o) => { Object.assign(catchBook, o); refreshAquariums(); },
   // Rucksack und Aufträge
   rucksack: (o) => { if (o) resetRucksack(o); return rucksackData(); },
@@ -85,6 +86,8 @@ if (window.__CUBO_DEBUG) window.__cubo = {
       whales: whales.map((w) => [w.type, w.st, r(w.x), r(w.z)]),
       animals: animals.map((a) => [a.type, r(a.x), r(a.z)]),
       pl: [r(pl.x), r(pl.z), r(pl.yaw)],
+      // Höhe nur, wenn die Figur nicht unten steht: so bleiben die übrigen Referenzen gleich
+      ...(pl.y ? { plY: r(pl.y) } : {}),
       driving: game.driveCar ? game.driveCar.type : null,
       riding: !!game.rideTrain,
       fishing: fishing ? fishing.phase : null,
